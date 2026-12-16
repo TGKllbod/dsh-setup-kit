@@ -12,7 +12,8 @@
 | `dsh-guizang-design` | 0.1.4 | 歸藏设计：网页 PPT/图文卡片/排版/去 AI 味 skill | `>=0.2.1-rc.2 <0.3.0` 放行；冒烟通过 | 中（设计产出） | 保留；界面需重启后确认 |
 | `dsh-notify-plugin` | 1.5.4 | 跨平台桌面通知 + 微信 ClawBot 双向（批准/答题/续聊/切换会话）+ 企微/Telegram | 1.5.4（engines `>=0.2.2-rc.1`）；重打本地补丁后 0.3 冒烟通过 | 高 | 保留；升级后重跑两 patch |
 | `@paicat1/dsh-screenshot` | 1.2.0 | 截图落盘（人工热键/相机按钮；agent 工具需 modlens） | 无闸门；冒烟通过 | 中 | 保留 |
-| `dsh-deepseek-balance` | 0.1.0 | 余额 + 本会话费用 | 无 0.3 专职更新；冒烟通过 | 高 | 保留 |
+| `dsh-deepseek-balance` | 0.1.0 | 余额显示（原厂为 fixed 悬浮徽章） | 0.3 冒烟通过；**本地补丁 `scripts/patch-balance-dock.sh`**：改挂 `conversation.composer.dock`（order 2，底部统计小字旁，显示「余额 ¥xx」，点击刷新） | 高 | 保留（重新安装并打补丁）；升级/重装后重跑 patch |
+| 已关闭：`@deepseek-ai/dsh-experimental-inspector-profile` | — | 开发者工具（"卡顿采样"右下角按钮/NodeJS 诊断/统计页签/插槽检查） | 2026-12-16 按用户要求从 bundles 移除 | — | 已停用（想用可再装） |
 | 实验 bundle | 0.3.0-rc.3 | plugin-market、voice-input、session-search、cot-translation、auto-review | 0.3 官方包中全部存在；dump-config 均在 | 按需 | 保留 |
 | `memory`（MCP Reference Memory） | — | 跨会话记忆（`~/.dsh/mcp-memory/memory.jsonl`） | `@deepseek-ai/dsh-mcp-client` 仍在；配置字段兼容；启动日志 `Knowledge Graph MCP Server running on stdio` | 高 | 保留 |
 
