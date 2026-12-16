@@ -152,6 +152,7 @@ bash scripts/safe-upgrade.sh 0.3.0-rc.3
 6. **会话格式**：0.2.2 起已是 **V4**（`session.v4.jsonl.zstd`），0.3 也是 V4 → 无 V3→V4 迁移；仍建议升级前备份 `~/.dsh/sessions`。
 7. **新工具/恢复**：0.3 自带内置技能 `dsh-upgrade-plugin`（引导修插件兼容）；可用 `dsh rescue --from-default-profile web` 重建 rescue profile；`dsh-latest-reminder` 会提醒新版本。
 8. **升级做法**：先在 `/tmp` 装一份新 runtime + 复制 profile 清单做 `dump-config` + 真实启动预演，通过后再替换正式 runtime，最后跑 `dsh-safe check`；重启用 `dsh-safe boot`。
+9. **换 runtime 前先停旧 GUI**（终端 Ctrl+C）：不要一边跑旧 GUI 一边替换 runtime / node_modules —— 2026-12-16 实测旧页面连新服务出现 **WebUI 中断 + 一大串乱码**；重启并刷新页面后恢复，无数据丢失。换完重启后建议浏览器 Cmd+Shift+R 强刷。
 
 ### 升级前必读
 
