@@ -287,3 +287,4 @@ rm -rf ~/.dsh/skills/<skill名>                  # 删除某个 skill
 | 2026-12-16 | 升级至 dsh **0.3.0-rc.3**：Node 用户级升到 v26.15.0（`~/.local/node-v26.15.0`，启动器切换）；插件先行升 `dsh-context 0.96.0`、`dsh-media-desk 2.7.2`、`dsh-notify-plugin 1.5.4`（重打两通知补丁）；`/tmp` 隔离预演通过后替换正式 runtime；`dsh-safe check` 零警告通过 |
 | 2026-12-16 | 守护脚本适配 0.3：新诊断文案（`did not activate`/`waiting for services`/`startup failed`）+ 快照含 `compatibility.json`；README 增补 0.3 升级要点（Node/pnpm 12/含预发布兼容判定/V4 会话/`dsh rescue`/`dsh-upgrade-plugin`） |
 | 2026-12-16 | 移除 `@deepseek-ai/dsh-experimental-inspector-profile`（右下角"卡顿采样"入口）；重装 `dsh-deepseek-balance@0.1.0` 并新增 `scripts/patch-balance-dock.sh`：余额改挂 `conversation.composer.dock`（order 2，底部统计小字旁，显示「余额 ¥xx」） |
+| 2026-12-16 | 更新 `screen-capture-guide` 技能为 0.3 实测流程：CUA 权限被拒 → `screencapture` → PIL 裁剪 → `read_image`；OCR 用 `dsh-ocr`（旧 image_scan/image_ocr 已不存在） |
