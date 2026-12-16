@@ -13,9 +13,9 @@ description: 在 DSH（DeepSeek Harness）上变更插件/profile 或重启 GUI 
 
 ## 硬规则
 1. **不绕过兼容闸门**：不 `allow-version --accept-risk` 强装；不手改 `dsh.profile.bundles`。
-2. 任何插件/profile 变更前必须**快照** `package.json`、`cordis.patch.yml`、`pnpm-lock.yaml`。
+2. 任何插件/profile 变更前必须**快照** `package.json`、`cordis.patch.yml`、`pnpm-lock.yaml`、`compatibility.json`（0.3 起有豁免文件）。
 3. 变更后必须跑**隔离冒烟**（临时 DSH_HOME + `--port 0`，不写正式 profile），出现
-   `Failed to load plugins / did not activate / pending…waiting for service` 即失败。
+   `Failed to load plugins / did not activate / pending…waiting for service / waiting for services / startup failed` 即失败。
 4. 冒烟失败 → **自动回滚**，不要反复重启正式 GUI。
 5. 重启 GUI 也建议走 `dsh-safe boot`（先冒烟再启动）。
 
@@ -32,6 +32,9 @@ dsh-safe snapshot / rollback      # 手动快照/回滚
 配套 `scripts/patch-notify-fulltext.sh`（500/4000 + 微信 1800 字分片）与 `scripts/patch-notify-source.sh`（微信来源→最多 2 条 200/3800；Web→完整分片）；`scripts/patch-notify-length.sh` 为单条轻量版。**插件升级/重装后需重新运行**。
 
 ## 常见故障定位
+- 0.3 新诊断：`warning: N plugin(s) did not activate` / `startup failed: N required plugins did not activate` / `Plugins waiting for services (...)`（守护已纳入失败判定）。
 - 日志出现 `pending（waiting for service: <服务名>）` → 该客户端插件依赖的服务在当前 dsh 版本不存在：移除该插件（deps+bundles）后重启。
 - 日志出现 `registration skipped / JsonSchemaError` → 插件工具注册失败（功能降级但可启动）：记录到审计表，评估是否停用该插件。
 - 启动后浏览器 401 + "reopen the URL printed by dsh web" → 正常鉴权，用启动日志里带 token 的 URL 打开。
+- 插件命令报 `node_modules was installed with a different major version` → pnpm 主版本不匹配：本机 profile 用 **pnpm 12.14.0**（`~/tools/npm-global/bin/pnpm`），别用 9.x，也不要改 `--store-dir`。
+- 升级 dsh 后插件/配置兼容问题：0.3 自带 `dsh-upgrade-plugin` 技能；`dsh rescue --from-default-profile web` 可重建 rescue profile。

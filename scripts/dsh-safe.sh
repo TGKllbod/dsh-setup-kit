@@ -31,7 +31,7 @@ snapshot() {
   local ts dir
   ts="$(date +%Y%m%d-%H%M%S)"; dir="$GUARD_DIR/snap-$ts"
   mkdir -p "$dir"
-  for f in "${REQUIRED_FILES[@]}" pnpm-lock.yaml; do
+  for f in "${REQUIRED_FILES[@]}" compatibility.json pnpm-lock.yaml; do
     if [ -f "$PROFILE_DIR/$f" ]; then
       cp -f "$PROFILE_DIR/$f" "$dir/" || die "快照失败：无法读取 $PROFILE_DIR/$f"
     elif printf '%s\n' "${REQUIRED_FILES[@]}" | grep -qx "$f"; then
@@ -46,7 +46,7 @@ restore_snapshot() {
   local dir="${1:-$GUARD_DIR/last}"
   [ -d "$dir" ] || return 1
   local restored=0
-  for f in "${REQUIRED_FILES[@]}" pnpm-lock.yaml; do
+  for f in "${REQUIRED_FILES[@]}" compatibility.json pnpm-lock.yaml; do
     if [ -f "$dir/$f" ]; then cp -f "$dir/$f" "$PROFILE_DIR/$f" || die "回滚失败：无法写 $PROFILE_DIR/$f"; restored=1; fi
   done
   [ "$restored" = "1" ] || return 1
@@ -121,7 +121,9 @@ smoke() {
     port="$(printf '%s\n' "$url" | sed -E 's#http://127\.0\.0\.1:([0-9]+)/.*#\1#')"
     if ! curl -s -o /dev/null --max-time 5 "http://127.0.0.1:$port/"; then rc=1; fi
   fi
-  if grep -qE 'Failed to load plugins|entry did not activate|pending.*waiting for service' "$log"; then rc=1; fi
+  # 0.2.x: "Failed to load plugins / entry did not activate / pending … waiting for service"
+  # 0.3.x: "warning: N plugins did not activate" / "startup failed" / "Plugins waiting for services"
+  if grep -qE 'Failed to load plugins|entry did not activate|did not activate|pending.*waiting for service|waiting for services|startup failed' "$log"; then rc=1; fi
 
   if [ "$rc" = "0" ]; then
     say "✔ 隔离冒烟通过（端口 ${port:-?}）"
@@ -131,7 +133,7 @@ smoke() {
     fi
   else
     warn "✘ 隔离冒烟失败。关键日志："
-    grep -nE 'Failed to load|did not activate|pending|Error|error' "$log" 2>/dev/null | head -10 | sed 's/^/  /' || true
+    grep -nE 'Failed to load|did not activate|waiting for services|startup failed|pending|Error|error' "$log" 2>/dev/null | head -10 | sed 's/^/  /' || true
     [ -z "$url" ] && tail -6 "$log" | sed 's/^/  /'
   fi
   kill -9 "$pid" 2>/dev/null || true

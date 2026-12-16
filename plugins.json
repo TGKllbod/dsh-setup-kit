@@ -1,61 +1,85 @@
 {
   "testedWith": {
-    "dsh": "0.2.1-rc.2",
-    "node": ">=22",
-    "pnpm": "9.x",
-    "platformsVerified": ["macOS (verified 2026-10-18)", "Windows (adapted, not yet verified on device)"],
-    "notes": "0.2.1 起 4.1-Flash 模型 id 为 deepseek-flash；升级触发 V3 会话迁移，需先备份 ~/.dsh/sessions。所有插件变更请走 dsh-safe（快照+隔离冒烟+自动回滚）。"
+    "dsh": "0.3.0-rc.3",
+    "previousVersion": "0.2.2-rc.1 (2026-12-16 升级前)",
+    "node": "^24.22.3 || >=26.13.1 (已验证 v26.15.0)",
+    "pnpm": "12.14.0（必须与 profile 的 node_modules 同主版本；9.x 不兼容）",
+    "platformsVerified": ["macOS (verified 2026-12-16)"],
+    "notes": "0.2.2 起会话格式为 V4（0.3 仍为 V4，无格式迁移）。升级顺序：备份 → Node → 插件先行升级 → /tmp 隔离预演 → 替换 runtime → dsh-safe check → dsh-safe boot。通知补丁在插件升级后必须重打。"
   },
   "profile": "web",
   "tooling": {
-    "dsh-safe": "scripts/dsh-safe.sh — 启动守护/插件安全变更：快照→隔离冒烟(dump-config+bundle 核对+真实启动)→失败自动回滚",
-    "dsh-ocr": "scripts/dsh-ocr — 不依赖插件的本地 OCR（macOS Vision；长图自动分片）"
+    "dsh-safe": "scripts/dsh-safe.sh — 启动守护/插件安全变更：快照(含 compatibility.json)→隔离冒烟(dump-config+bundle 核对+真实启动，兼容 0.2/0.3 诊断文案)→失败自动回滚",
+    "dsh-ocr": "scripts/dsh-ocr — 不依赖插件的本地 OCR（macOS Vision；长图自动分片）",
+    "patch-notify": "scripts/patch-notify-fulltext.sh → patch-notify-source.sh（dsh-notify-plugin 升级后重跑）"
   },
   "plugins": [
     {
       "name": "@paicat1/dsh-screenshot",
       "version": "1.2.0",
       "purpose": "轻量截图：热键/相机按钮截图落盘，仅传路径",
-      "platforms": { "macos": "ok", "windows": "ok (native PrintWindow)", "linux": "partial" },
-      "notes": "agent 工具 modlens_screenshot 仅在检测到 modlens CLI 时注册"
+      "platforms": { "macos": "ok", "windows": "ok", "linux": "partial" },
+      "notes": "无 dsh/peers 闸门；0.3.0-rc.3 下与其余插件一起通过隔离启动（客户端界面需重启后确认）"
     },
     {
       "name": "dsh-deepseek-balance",
       "version": "0.1.0",
       "purpose": "余额实时显示：常驻余额（15s 刷新）+ 本会话费用（官价/峰谷）",
       "platforms": { "macos": "ok", "windows": "ok", "linux": "ok" },
-      "notes": "host 侧调用 api.deepseek.com/user/balance；key 来自 DEEPSEEK_API_KEY 或 ~/.dsh/.credentials.yaml"
+      "notes": "无 0.3 专门更新版本；peers 对 cordis/credentials/webserver 宽松，0.3 冒烟可过"
     },
     {
       "name": "dsh-notify-plugin",
-      "version": "1.4.6",
-      "purpose": "跨平台桌面通知：完成/暂停/失败/提问/授权/计划审阅；macOS osascript+afplay，Windows Toast，Linux notify-send",
+      "version": "1.5.4",
+      "purpose": "跨平台桌面通知 + 微信 ClawBot 双向（Y/N 批准、答题、续聊、/sessions 切会话）、企微/Telegram 等",
       "platforms": { "macos": "ok", "windows": "ok", "linux": "ok" },
-      "notes": "webhook/企微/微信/Telegram 渠道默认关闭；系统通知可在 设置→插件→通知 调整"
+      "notes": "本机重打分片+来源感知补丁（500→4000/12000 字、微信来源最多 2 条 200/3800；Web 完整分片）；升级后必须重跑两个 patch 脚本"
     },
     {
-      "name": "dsh-video-understand",
-      "version": "0.5.2",
-      "purpose": "视频理解：B站/本地视频 → ASR+场景+轨迹 → 摘要/问答",
-      "platforms": { "macos": "degraded", "windows": "degraded", "linux": "degraded" },
-      "notes": "0.2.1 下工具注册失败（JsonSchemaError: upgrade_layer.type 类型数组不被支持），实际不可用；建议停用，等上游修复"
+      "name": "dsh-context",
+      "version": "0.96.0",
+      "purpose": "上下文洞察/管理：上下文仪表盘 + /context，看上下文构成与演化",
+      "platforms": { "macos": "ok", "windows": "ok", "linux": "ok" },
+      "notes": "0.96.0 明确支持 0.3.0-rc.2（engines 含 >=0.3.0-rc.2）；升级前为 0.83.1"
+    },
+    {
+      "name": "dsh-media-desk",
+      "version": "2.7.2",
+      "purpose": "媒体工作台：一句话记灵感、一键成稿（口播脚本/标题/封面/配图/分镜）",
+      "platforms": { "macos": "ok", "windows": "ok", "linux": "ok" },
+      "notes": "engines.dsh >=0.2.1-rc.5 <0.3.0（含预发布语义下放行 0.3.0-rc.3）；0.3 冒烟通过；无 0.3 专职版本"
+    },
+    {
+      "name": "dsh-guizang-design",
+      "version": "0.1.4",
+      "purpose": "歸藏设计：网页 PPT、图文卡片、网页排版、去 AI 味四个 skill",
+      "platforms": { "macos": "ok", "windows": "ok", "linux": "ok" },
+      "notes": "最新版 0.1.4；engines.dsh >=0.2.1-rc.2 <0.3.0（含预发布语义下放行 0.3.0-rc.3）；0.3 冒烟通过；客户端界面需重启后确认"
     }
+  ],
+  "experimentalBundles": [
+    "@deepseek-ai/dsh-experimental-voice-input-bundle",
+    "@deepseek-ai/dsh-experimental-plugin-market-bundle",
+    "@deepseek-ai/dsh-experimental-session-search",
+    "@deepseek-ai/dsh-experimental-cot-translation-bundle",
+    "@deepseek-ai/dsh-experimental-auto-review"
   ],
   "skills": [
     { "name": "upload-consent-guard", "purpose": "上传到外部非本人账户/空间前必须说明+警示+征得同意" },
     { "name": "screen-capture-guide", "purpose": "截屏指引：工具优先，其次系统截图，禁用浏览器自动化截屏" },
-    { "name": "safe-upgrade", "purpose": "安全升级 dsh：备份→镜像安装→分步脚本→预检→验证/回滚" },
-    { "name": "dsh-boot-guard", "purpose": "变更/重启前隔离冒烟与自动回滚，避免 GUI 启动失败" }
+    { "name": "safe-upgrade", "purpose": "安全升级 dsh：备份→Node/pnpm 要求→插件先行→/tmp 预演→换 runtime→冒烟/回滚（含 0.3 实测记录）" },
+    { "name": "dsh-boot-guard", "purpose": "变更/重启前隔离冒烟与自动回滚（0.3 新诊断文案 + compatibility.json）" }
   ],
-  "removedIncompatibleOnDsh02": [
-    "picturereader 3.3.3（依赖已移除的 settingsScope；强启导致 web boot pending → GUI 卡死）",
+  "removedIncompatible": [
+    "picturereader 3.3.3（依赖 0.2 已移除的 settingsScope；强启导致 GUI 卡死）",
     "dsh-better 0.5.5（engines.dsh 写死 0.1.2-rc.1，被兼容检查拒绝）",
-    "dsh-notify 0.1.7（仅 Windows，macOS 无通知）"
+    "dsh-video-understand 0.5.2（0.2.1 起工具注册失败 JsonSchemaError，已移除）",
+    "dsh-notify 0.1.7（仅 Windows PowerShell Toast，macOS 无通知）"
   ],
   "knownIncompatibleOrUnverified": [
-    "mermaid 渲染类插件（0.2.1 前端未检出 mermaid/data-conversation-scroll）",
+    "mermaid 渲染类插件（0.2.1 起前端未检出 mermaid/data-conversation-scroll，0.3 未验证）",
     "dsh-image-serve（仅 Windows 盘符路径，macOS 不适用）",
-    "dsh-appearance-gallery（跨版本设置面板消失，未在 0.2.1 验证）",
-    "回答内嵌本地图片/流程图（官方 0.1.5 起声明支持 POSIX 图片路径，本仓库未在 0.2.1 逐项实测）"
+    "dsh-appearance-gallery（跨版本 UI 插槽变动导致面板消失，未验证）",
+    "回答内嵌本地图片/流程图（官方声明支持 POSIX 图片路径，未逐项实测）"
   ]
 }

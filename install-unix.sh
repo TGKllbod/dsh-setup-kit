@@ -6,10 +6,12 @@ set -euo pipefail
 PROFILE="${1:-web}"
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 PLUGINS=(
-  "dsh-video-understand@0.5.2"
   "@paicat1/dsh-screenshot@1.2.0"
   "dsh-deepseek-balance@0.1.0"
-  "dsh-notify-plugin@1.4.6"
+  "dsh-notify-plugin@1.5.4"
+  "dsh-context@0.96.0"
+  "dsh-media-desk@2.7.2"
+  "dsh-guizang-design@0.1.4"
 )
 
 say()  { printf '\033[1m%s\033[0m\n' "$*"; }
